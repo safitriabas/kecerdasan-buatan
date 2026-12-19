@@ -37,6 +37,15 @@ div[role="radiogroup"]>label:has(input:checked){border-color:#5B4CF0;background:
 .baris{display:flex;align-items:center;gap:1rem;margin:.9rem 0}.baris span{flex:0 0 30%}.baris .bar{flex:1}
 .baris em{flex:0 0 3rem;font-style:normal;font-weight:800;text-align:right}
 .mini{flex:1;border-radius:16px;padding:1rem 1.2rem}.mini small{display:block;color:#6B6B80}.mini b{font-size:2rem}
+@media(max-width:768px){
+.hero{font-size:2rem}
+.block-container{padding:1rem .8rem}
+div[style*="display:flex"]{flex-wrap:wrap !important}
+div[style*="display:flex"]>div{min-width:200px;flex:1 1 200px}
+.baris{flex-wrap:wrap}
+.baris span{flex:0 0 100%}
+.baris em{flex:0 0 auto}
+}
 </style>"""
 
 
