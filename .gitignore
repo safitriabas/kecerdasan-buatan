@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 .streamlit/secrets.toml
 models/*.joblib
+lokal.db
+.streamlit/secrets.toml

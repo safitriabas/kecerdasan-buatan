@@ -1,6 +1,9 @@
+import html
+
 import pandas as pd
 import streamlit as st
 
+import db
 from materi import MATERI, SARAN_TOPIK
 from model import DATA_PATH, MODEL_PATH, predict_level, train_and_save
 
@@ -88,13 +91,66 @@ def kirim(soal):
     h["kategori"], h["level"] = predict_level(
         h["skor"]["Komputer Grafis"], h["skor"]["Bitmap"], h["skor"]["Vektor"]
     )
+    h["tersimpan"] = False
+    try:
+        db.simpan_hasil(S.user["username"], h)
+        h["tersimpan"] = True
+    except Exception:
+        pass
     S.hasil = h
 
 
 def ulang():
     for k in list(S.keys()):
-        del S[k]
+        if k != "user":
+            del S[k]
     pergi("kuis")
+
+
+def keluar():
+    for k in list(S.keys()):
+        del S[k]
+    st.rerun()
+
+
+def halaman_masuk():
+    H('<span class="pill">PIKSELKURVA</span><h1>Masuk untuk mulai belajar</h1>'
+      '<p>Hasil kuismu disimpan di akun, jadi riwayat belajarmu tidak hilang.</p>')
+    _, tengah, _ = st.columns([1, 1.6, 1])
+    galat = "Tidak bisa terhubung ke penyimpanan data. Coba lagi sebentar lagi."
+    with tengah:
+        t_masuk, t_daftar = st.tabs(["Masuk", "Daftar"])
+        with t_masuk:
+            with st.form("f_masuk"):
+                u = st.text_input("Username")
+                p = st.text_input("Kata sandi", type="password")
+                ok = st.form_submit_button("Masuk", type="primary", width="stretch")
+            if ok:
+                try:
+                    user = db.masuk(u, p)
+                except Exception:
+                    st.error(galat)
+                else:
+                    if user:
+                        S.user = user
+                        st.rerun()
+                    st.error("Username atau kata sandi salah.")
+        with t_daftar:
+            with st.form("f_daftar"):
+                nama = st.text_input("Nama atau panggilan")
+                u2 = st.text_input("Username (huruf kecil, angka, garis bawah)")
+                p2 = st.text_input("Kata sandi (minimal 6 karakter)", type="password")
+                ok2 = st.form_submit_button("Buat akun", type="primary", width="stretch")
+            if ok2:
+                try:
+                    user, pesan = db.daftar(u2, nama, p2)
+                except Exception:
+                    st.error(galat)
+                else:
+                    if user:
+                        S.user = user
+                        st.rerun()
+                    st.error(pesan)
 
 
 def svg_bitmap():
@@ -236,6 +292,10 @@ def hasil():
             f'<text x="90" y="98" text-anchor="middle" font-size="44" font-weight="800" fill="#1A1A2E">{h["total"]}</text>'
             f'<text x="90" y="122" text-anchor="middle" font-size="13" fill="#6B6B80">dari 100</text></svg>')
     H('<span class="pill k">HASIL EVALUASI</span><h1>Kuis selesai, ini hasilmu</h1>')
+    if h.get("tersimpan"):
+        st.caption("✅ Hasil tersimpan di akunmu. Lihat semua hasilmu di halaman Riwayat.")
+    else:
+        st.warning("Hasil belum bisa disimpan ke akun karena koneksi ke penyimpanan data bermasalah.")
     kiri, kanan = st.columns([1, 1.7])
     with kiri:
         H(f'<div class="kartu" style="text-align:center">{ring}<p><b>Benar {h["benar"]} dari 10 soal</b></p>'
@@ -301,14 +361,50 @@ def rekomendasi():
         pergi("beranda")
 
 
+def riwayat():
+    u = S.user
+    H(f'<span class="pill g">RIWAYAT</span><h1>Halo, {html.escape(u["nama"])}</h1>')
+    try:
+        data = db.riwayat(u["username"])
+    except Exception:
+        st.error("Riwayat belum bisa dimuat. Coba muat ulang halaman.")
+        data = []
+    if not data:
+        st.info("Belum ada hasil tersimpan. Kerjakan kuis dulu, nanti hasilnya muncul di sini.")
+        if st.button("Mulai kuis", type="primary"):
+            pergi("kuis")
+    else:
+        df = pd.DataFrame(data)
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Kuis dikerjakan", len(df))
+        c2.metric("Skor terakhir", int(df.iloc[0]["total"]))
+        c3.metric("Kategori terakhir", df.iloc[0]["kategori"])
+        if len(df) > 1:
+            st.write("**Perkembangan skor** (kiri = paling lama)")
+            st.line_chart(df["total"].iloc[::-1].reset_index(drop=True), y_label="Skor")
+        waktu = pd.to_datetime(df["waktu"], utc=True, format="ISO8601").dt.tz_convert("Asia/Makassar")
+        tabel = pd.DataFrame({
+            "Waktu (WITA)": waktu.dt.strftime("%d-%m-%Y %H:%M"),
+            "Skor": df["total"], "Benar": df["benar"], "Kategori": df["kategori"], "Level": df["level"],
+            "Pengenalan": df["skor_kg"], "Bitmap": df["skor_bitmap"], "Vektor": df["skor_vektor"],
+        })
+        st.dataframe(tabel, hide_index=True, width="stretch")
+    if st.button("Keluar dari akun"):
+        keluar()
+
+
 P = {
     "beranda": st.Page(beranda, title="Beranda", url_path="beranda", default=True),
     "materi": st.Page(materi, title="Materi", url_path="materi"),
     "kuis": st.Page(kuis, title="Kuis", url_path="kuis"),
     "hasil": st.Page(hasil, title="Hasil", url_path="hasil"),
     "rekomendasi": st.Page(rekomendasi, title="Rekomendasi", url_path="rekomendasi"),
+    "riwayat": st.Page(riwayat, title="Riwayat", url_path="riwayat"),
 }
 siapkan_model()
-pg = st.navigation(list(P.values()), position="top")
 st.html(CSS)
+if "user" not in S:
+    halaman_masuk()
+    st.stop()
+pg = st.navigation(list(P.values()), position="top")
 pg.run()
