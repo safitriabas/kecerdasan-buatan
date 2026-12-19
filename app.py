@@ -128,8 +128,9 @@ def halaman_masuk():
             if ok:
                 try:
                     user = db.masuk(u, p)
-                except Exception:
+                except Exception as e:
                     st.error(galat)
+                    st.caption(f"Detail teknis: {type(e).__name__}: {str(e)[:300]}")
                 else:
                     if user:
                         S.user = user
@@ -144,8 +145,9 @@ def halaman_masuk():
             if ok2:
                 try:
                     user, pesan = db.daftar(u2, nama, p2)
-                except Exception:
+                except Exception as e:
                     st.error(galat)
+                    st.caption(f"Detail teknis: {type(e).__name__}: {str(e)[:300]}")
                 else:
                     if user:
                         S.user = user
