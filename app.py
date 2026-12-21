@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 import db
-from materi import MATERI, SARAN_TOPIK
+from materi import FOLDER_GAMBAR, MATERI, SARAN_TOPIK
 from model import DATA_PATH, MODEL_PATH, predict_level, train_and_save
 
 st.set_page_config(page_title="PikselKurva", page_icon="🎨", layout="wide")
@@ -16,7 +16,13 @@ WARNA = {"Rendah": "#E5484D", "Sedang": "#F5A524", "Tinggi": "#21A66E"}
 KET = {
     "Rendah": "Kamu masih perlu memperkuat dasar-dasarnya.",
     "Sedang": "Kamu sudah paham dasarnya, tinggal memperkuat beberapa topik.",
-    "Tinggi": "Pemahamanmu sudah kuat, saatnya memperdalam.",
+    "Tinggi": "Pemahamanmu sudah kuat.",
+}
+# Level materi yang direkomendasikan per kategori. Daftar kosong = terkunci.
+REKOMENDASI = {
+    "Rendah": ["Dasar", "Menengah", "Lanjut"],
+    "Sedang": ["Menengah", "Lanjut"],
+    "Tinggi": [],
 }
 
 CSS = """<style>
@@ -208,12 +214,13 @@ def beranda():
 def materi():
     S.setdefault("lv", "Dasar")
     H('<span class="pill">MATERI</span><h1>Materi Pembelajaran</h1>')
+    disarankan = REKOMENDASI[S.hasil["kategori"]] if S.get("hasil") else []
     kiri, kanan = st.columns([1, 2.4])
     with kiri:
         with st.container(border=True):
-            st.caption("Daftar materi")
+            st.caption("Daftar materi (✓ = disarankan untukmu)")
             for lv in MATERI:
-                tanda = "✓ " if S.get("hasil") and S.hasil["level"] == lv else ""
+                tanda = "✓ " if lv in disarankan else ""
                 if st.button(f"{tanda}{MATERI[lv]['judul']}", key=f"m_{lv}", width="stretch",
                              type="primary" if S.lv == lv else "secondary"):
                     S.lv = lv
@@ -221,10 +228,14 @@ def materi():
     m = MATERI[S.lv]
     with kanan:
         H(f'<div class="kartu"><h3>{m["judul"]}</h3><p>{m["pengantar"]}</p></div>')
-        for j, poin in m["bagian"]:
-            li = "".join(f"<li>{p}</li>" for p in poin)
-            H(f'<div class="kartu"><h4>{j}</h4><ul>{li}</ul></div>')
+        for judul, poin, gambar, ket in m["bagian"]:
+            with st.container(border=True):
+                H(f'<h4>{judul}</h4><ul>' + "".join(f"<li>{p}</li>" for p in poin) + "</ul>")
+                if gambar:
+                    lebar = 340 if gambar == "sampul.png" else 560
+                    st.image(str(FOLDER_GAMBAR / gambar), caption=ket, width=lebar)
         st.info(f"**Latihan:** {m['latihan']}")
+        st.caption("Sumber: Ambarwati & Kuswahyuni, Dasar-Dasar DKV SMK/MAK Kelas X Semester 2 (Kemendikbudristek, 2022).")
         if st.button("Lanjut ke Kuis", type="primary"):
             pergi("kuis")
 
@@ -335,27 +346,29 @@ def rekomendasi():
     if not h:
         return perlu_kuis()
     kat = h["kategori"]
-    H(f'<span class="pill g">REKOMENDASI PEMBELAJARAN</span><h1>Langkah belajar yang cocok untukmu</h1>'
-      f'<p>Rekomendasi disusun dari kategori hasil prediksi. Kategori kamu saat ini: {kat}.</p>')
-    kartu = ""
-    for c, lv in LEVEL.items():
-        aktif = c == kat
-        gaya = "border:2px solid #F5A524;background:#FFF4DC" if aktif else "opacity:.55"
-        kartu += (f'<div class="kartu" style="flex:1;{gaya}"><span class="pill">{c.upper()}</span>'
-                  f'{" <b>KATEGORI KAMU</b>" if aktif else ""}<h3>Level {lv}</h3><p>{MATERI[lv]["pengantar"]}</p></div>')
-    H(f'<div style="display:flex;gap:1rem">{kartu}</div>')
-    st.subheader("Yang sebaiknya kamu lakukan sekarang")
-    langkah = [(f"Ulangi materi {t}", f"Nilaimu di topik ini {h['ok'].get(t, 0)} dari {h['jml'][t]}. {SARAN_TOPIK[t]}")
-               for t, v in h["skor"].items() if v < LEMAH]
-    langkah.append((MATERI[h["level"]]["judul"], "Materi yang disusun sesuai tingkat pemahamanmu."))
-    for i, (jd, ket) in enumerate(langkah, 1):
-        with st.container(border=True):
-            a, b = st.columns([5, 1])
-            a.markdown(f"**{i}. {jd}**  \n{ket}")
-            if b.button("Buka materi", key=f"bk{i}"):
-                S.lv = h["level"]
-                pergi("materi")
-    st.info(f"**Latihan:** {MATERI[h['level']]['latihan']}")
+    wajib = REKOMENDASI[kat]
+    H(f'<span class="pill g">REKOMENDASI PEMBELAJARAN</span><h1>Langkah belajar untukmu</h1>'
+      f'<p>Kategori hasil prediksi kamu: <b>{kat}</b>.</p>')
+    if not wajib:
+        st.success("🔒 Rekomendasi terkunci. Nilaimu sudah tinggi, artinya kamu sudah memahami materi yang ada.")
+        for lv in MATERI:
+            with st.container(border=True):
+                st.markdown(f"🔒 **{MATERI[lv]['judul']}**")
+                st.button("Terkunci", key=f"kunci_{lv}", disabled=True)
+    else:
+        st.write(f"Pelajari {len(wajib)} level berikut secara berurutan:")
+        for i, lv in enumerate(wajib, 1):
+            with st.container(border=True):
+                st.markdown(f"**{i}. {MATERI[lv]['judul']}**  \n{MATERI[lv]['pengantar']}")
+                st.markdown(f"*Latihan:* {MATERI[lv]['latihan']}")
+                if st.button("Buka materi", key=f"bk_{lv}", type="primary"):
+                    S.lv = lv
+                    pergi("materi")
+        lemah = [t for t, v in h["skor"].items() if v < LEMAH]
+        if lemah:
+            st.subheader("Topik yang perlu diperhatikan")
+            for t in lemah:
+                st.write(f"- **{t}** ({h['ok'].get(t, 0)} dari {h['jml'][t]} benar). {SARAN_TOPIK[t]}")
     a, b, _ = st.columns([1, 1.4, 3])
     if a.button("Ulangi kuis"):
         ulang()

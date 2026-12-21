@@ -1,83 +1,85 @@
-"""Materi pembelajaran adaptif Dasar-Dasar DKV, dikelompokkan per level."""
+# Sumber materi dan gambar: M. Ambarwati & D. K. Kuswahyuni, Dasar-Dasar Desain Komunikasi Visual
+# SMK/MAK Kelas X Semester 2, Bab 3 Komputer Grafis (Kemendikbudristek, 2022).
+from pathlib import Path
 
+FOLDER_GAMBAR = Path(__file__).parent
+
+# Setiap bagian: (judul, daftar poin, gambar atau None, keterangan gambar)
 MATERI = {
     "Dasar": {
-        "judul": "Level Dasar: Mengenal Konsep Grafis Digital",
-        "pengantar": "Kita mulai dari pengertian dan ciri utama tiap jenis gambar digital.",
+        "judul": "Level Dasar: Komputer Grafis, Bitmap, dan Vektor",
+        "pengantar": "Mengenal komputer grafis serta perbedaan dasar gambar bitmap dan vektor.",
         "bagian": [
+            ("Perkembangan teknologi desain grafis", [
+                "Teknologi terus berkembang dan sudah menjadi bagian dari kehidupan sehari-hari, termasuk dalam bidang komputer grafis.",
+                "Komputer grafis dipakai di dunia perfilman, game, desain grafis, teknik perancangan, dan arsitektur.",
+                "Perangkat lunaknya beragam, dari yang cocok untuk pemula sampai untuk profesional.",
+                "Keahlian komputer grafis menjadi bekal penting untuk bersaing di dunia kerja.",
+            ], "sampul.png", "Sampul Bab 3: Komputer Grafis"),
             ("Apa itu komputer grafis?", [
-                "Ilmu yang mempelajari cara membuat dan memanipulasi gambar secara digital.",
-                "Hasilnya dipakai untuk logo, poster, foto, ilustrasi, hingga animasi.",
-            ]),
-            ("Gambar bitmap", [
-                "Tersusun dari titik-titik kecil bernama piksel; disebut juga gambar raster.",
-                "Bagus untuk foto karena detail warnanya kaya.",
-                "Jika diperbesar berlebihan, gambar tampak pecah atau buram.",
-                "Resolusi dinyatakan dalam DPI atau PPI.",
-                "Contoh format: JPG, PNG, GIF, BMP. PNG mendukung latar belakang transparan.",
-            ]),
+                "Komputer grafis adalah bagian ilmu komputer yang mempelajari cara membuat desain dan memanipulasi gambar secara digital.",
+                "Perangkat lunaknya disesuaikan dengan kebutuhan: berbasis vektor dan bitmap (desain grafis), 3D (modeling), layout, animasi, dan video editing.",
+                "Sebelum berkarya, pahami dulu perbedaan gambar bitmap dan vektor.",
+            ], "ilustrasi.png", "Ragam perangkat lunak desain grafis"),
+            ("Gambar bitmap (raster)", [
+                "Bitmap adalah kumpulan titik bernama piksel (elemen gambar) yang tersusun dalam grid.",
+                "Setiap piksel punya lokasi dan warna sendiri. Bersama-sama, piksel membentuk tampilan gambar.",
+                "Contohnya foto, hasil scan, dan gambar buatan Corel Photo-Paint atau Adobe Photoshop.",
+            ], "bitmap.png", "Gambar 3.2 Gambar bitmap"),
             ("Gambar vektor", [
-                "Dibentuk dari garis, titik, kurva, dan bentuk geometris yang dihitung secara matematis.",
-                "Dapat diperbesar tanpa kehilangan ketajaman.",
-                "Cocok untuk logo, ikon, dan ilustrasi.",
-                "Contoh format: AI, CDR, SVG, EPS, DXF.",
-            ]),
+                "Vektor adalah kumpulan garis dan kurva, bukan titik.",
+                "Saat diperbesar, detail gambar tidak hilang sehingga kualitasnya tetap baik.",
+            ], "vektor.png", "Gambar 3.3 dan 3.4 Vektor pada ukuran normal dan saat diperbesar"),
         ],
-        "latihan": "Sebutkan 3 contoh benda yang lebih cocok dibuat sebagai bitmap dan 3 yang lebih cocok sebagai vektor.",
+        "latihan": "Sebutkan tiga contoh gambar bitmap dan tiga contoh gambar vektor di sekitarmu, lalu jelaskan alasannya.",
     },
     "Menengah": {
-        "judul": "Level Menengah: Membandingkan Bitmap dan Vektor",
-        "pengantar": "Kamu sudah paham dasarnya. Sekarang kita bandingkan keduanya dan pilih yang tepat.",
+        "judul": "Level Menengah: Resolusi dan Format Bitmap",
+        "pengantar": "Memahami resolusi, kelebihan dan kelemahan bitmap, serta format filenya.",
         "bagian": [
-            ("Perbandingan bitmap vs vektor", [
-                "Bitmap: bergantung resolusi, ukuran file naik seiring jumlah piksel, ideal untuk foto.",
-                "Vektor: tidak bergantung resolusi, ukuran file umumnya kecil, ideal untuk logo dan ikon.",
-                "Mengubah ukuran bitmap bisa menurunkan kualitas; vektor tidak.",
-            ]),
-            ("Resolusi dan kebutuhan output", [
-                "Tampilan layar umumnya cukup dengan sekitar 72 PPI.",
-                "Cetak berkualitas baik umumnya membutuhkan sekitar 300 DPI.",
-                "Piksel yang sedikit tidak bisa 'dipaksa' tajam saat dicetak besar.",
-            ]),
-            ("Memilih format file", [
-                "JPG: kompresi lossy, ukuran kecil, cocok untuk foto, tanpa transparansi.",
-                "PNG: lossless dan mendukung transparansi, cocok untuk logo web dan tangkapan layar.",
-                "GIF: terbatas 256 warna, bisa animasi sederhana.",
-                "SVG/AI/CDR: format vektor yang tetap dapat diedit.",
-            ]),
+            ("Resolusi gambar", [
+                "Kehalusan bitmap bergantung pada resolusi, yaitu banyaknya piksel.",
+                "Satuannya ppi (pixel per inch) di layar atau dpi (dots per inch) pada cetakan.",
+                "Makin tinggi resolusi, gambar makin jelas dan detail.",
+            ], "bitmap.png", "Gambar 3.2 Piksel menyusun bentuk gambar"),
+            ("Kelebihan dan kelemahan bitmap", [
+                "Kelebihan: detail dan kaya warna, mampu menampilkan gambar secara nyata seperti foto kamera digital.",
+                "Cocok untuk penyesuaian warna, manipulasi foto, dan digital imaging.",
+                "Kelemahan: jika diperbesar melebihi resolusinya, gambar tampak pecah atau bergerigi.",
+            ], None, ""),
+            ("Format file bitmap", [
+                "JPEG/JPG: memperkecil ukuran file dengan kompresi yang membuang sebagian detail. Cocok untuk foto.",
+                "PNG: mendukung latar belakang transparan dan kompresi tanpa mengurangi kualitas.",
+                "GIF: warna 8 bit (256 warna), bisa berupa animasi sederhana, cocok untuk ikon.",
+                "PDF: format dokumen digital yang tampilannya tetap sama saat dibuka di perangkat lain. PDF dapat memuat bitmap maupun vektor.",
+            ], None, ""),
         ],
-        "latihan": "Sebuah logo akan dipakai untuk kartu nama dan baliho. Format dan jenis grafis apa yang kamu pilih, dan mengapa?",
+        "latihan": "Tentukan format yang tepat untuk foto kegiatan, logo berlatar transparan, dan animasi ikon. Jelaskan alasannya.",
     },
     "Lanjut": {
-        "judul": "Level Lanjut: Penerapan dan Alur Kerja Desainer",
-        "pengantar": "Kamu sudah kuat di konsep. Saatnya menerapkannya pada kasus desain nyata.",
+        "judul": "Level Lanjut: Pengolahan Vektor dan Perangkat Lunak",
+        "pengantar": "Mengolah objek vektor, mengenal formatnya, dan memilih perangkat lunak yang tepat.",
         "bagian": [
-            ("Mode warna", [
-                "RGB untuk media layar; CMYK untuk media cetak.",
-                "Warna RGB yang sangat cerah bisa bergeser saat dicetak dalam CMYK.",
-            ]),
-            ("Kombinasi bitmap dan vektor", [
-                "Desain nyata sering memadukan foto (bitmap) dengan teks dan bentuk (vektor).",
-                "Pertahankan elemen vektor agar tetap tajam saat ukuran media berubah.",
-                "Hati-hati dengan resampling: memperbesar bitmap tidak menambah detail asli.",
-            ]),
-            ("Alur kerja produksi", [
-                "Buat logo dalam vektor, lalu ekspor ke PNG atau JPG sesuai kebutuhan media.",
-                "Simpan file master dalam format vektor yang dapat diedit.",
-                "Sesuaikan ekspor dengan tujuan: web (PPI rendah, file kecil) atau cetak (resolusi tinggi).",
-            ]),
+            ("Menyusun objek vektor", [
+                "Garis dan kurva membentuk bidang yang punya warna isian (fill) dan garis tepi (outline atau stroke).",
+                "Fill dan stroke dapat diubah kapan saja, dan objek bisa diberi efek khusus.",
+                "Cocok untuk logo, ilustrasi, dan tipografi yang perlu diubah ukurannya.",
+            ], "vektor.png", "Gambar 3.3 dan 3.4 Detail vektor tetap utuh saat diperbesar"),
+            ("Format file vektor", [
+                "AI (Adobe Illustrator), CDR (CorelDRAW), dan CMX (Corel Exchange).",
+                "CGM (Computer Graphics Metafile), DRW (Micrografx Draw), DXF (AutoCAD), dan WMF (Windows Metafile).",
+            ], None, ""),
+            ("Perangkat lunak dan konversi", [
+                "Contoh perangkat lunak vektor: CorelDRAW, Adobe Illustrator, FreeHand, Xara, Serif DrawPlus, AutoCAD, dan Harvard Draw.",
+                "Perangkat lunak vektor juga bisa mengolah bitmap dan mengubah gambar vektor menjadi bitmap.",
+            ], "ilustrasi.png", "Perangkat lunak desain grafis"),
         ],
-        "latihan": "Rancang alur kerja untuk satu identitas visual (logo, poster, dan banner web): jenis grafis, format, dan resolusi tiap output.",
+        "latihan": "Buat logo sederhana berbasis vektor, atur fill dan stroke-nya, lalu ekspor ke PNG. Bandingkan keduanya saat diperbesar.",
     },
 }
 
-# Saran penguatan untuk topik yang skornya di bawah batas
 SARAN_TOPIK = {
-    "Komputer Grafis": "Ulangi pengertian komputer grafis dan fungsinya dalam desain.",
-    "Bitmap": "Ulangi konsep piksel, resolusi (DPI/PPI), karakteristik bitmap, dan format yang mendukung transparansi.",
-    "Vektor": "Ulangi unsur pembentuk vektor, kelebihannya dibanding bitmap, dan format file vektor.",
+    "Komputer Grafis": "Pelajari lagi pengertian komputer grafis dan jenis perangkat lunaknya.",
+    "Bitmap": "Pelajari lagi piksel, resolusi, dan format file bitmap.",
+    "Vektor": "Pelajari lagi garis, kurva, fill, stroke, dan format file vektor.",
 }
-
-
-def get_materi(level):
-    return MATERI[level]
